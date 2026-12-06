@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>산타할아버지께 보내는 마법의 음성편지</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for Magical Christmas Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Jua & Gowun Dodum for friendly, warm Korean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Kid-Friendly Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'jua': ['"Jua"', 'sans-serif'],
+                        'gowun': ['"Gowun Dodum"', 'sans-serif'],
+                    },
+                    colors: {
+                        santaRed: '#D42426',
+                        santaDarkRed: '#9B111E',
+                        pineGreen: '#165B33',
+                        pineDark: '#0B3B20',
+                        warmGold: '#F8B229',
+                        creamPaper: '#FFFDF7',
+                        nightSky: '#0B132B',
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'twinkle': 'twinkle 2s ease-in-out infinite alternate',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'sleigh-fly': 'sleighFly 3.5s cubic-bezier(0.25, 0.1, 0.25, 1) forwards',
+                        'ring-shake': 'ringShake 0.6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        twinkle: {
+                            '0%': { opacity: '0.4', transform: 'scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'scale(1.08)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 0 0 rgba(212, 36, 38, 0.7)' },
+                            '70%': { boxShadow: '0 0 0 20px rgba(212, 36, 38, 0)' },
+                        },
+                        sleighFly: {
+                            '0%': { transform: 'translate(-120vw, 30vh) rotate(-10deg) scale(0.8)', opacity: '1' },
+                            '50%': { transform: 'translate(0vw, -5vh) rotate(-5deg) scale(1.2)', opacity: '1' },
+                            '100%': { transform: 'translate(130vw, -40vh) rotate(-15deg) scale(0.7)', opacity: '0' },
+                        },
+                        ringShake: {
+                            '0%, 100%': { transform: 'rotate(0deg)' },
+                            '20%': { transform: 'rotate(-14deg)' },
+                            '40%': { transform: 'rotate(14deg)' },
+                            '60%': { transform: 'rotate(-10deg)' },
+                            '80%': { transform: 'rotate(10deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Gowun Dodum', sans-serif;
+        }
+
+        h1, h2, h3, .font-title {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* Snowfall Canvas */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Christmas Lights Wire */
+        .light-bulb {
+            width: 14px;
+            height: 22px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            animation: bulbGlow 1.5s infinite alternate;
+        }
+        .light-bulb::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 3px;
+            width: 8px;
+            height: 6px;
+            background: #222;
+            border-radius: 2px;
+        }
+        @keyframes bulbGlow {
+            0% { filter: brightness(0.7); transform: scale(0.95); }
+            100% { filter: brightness(1.4); transform: scale(1.05); }
+        }
+
+        /* Candy Cane Border */
+        .candy-border {
+            background: repeating-linear-gradient(
+                45deg,
+                #D42426,
+                #D42426 15px,
+                #FFFFFF 15px,
+                #FFFFFF 30px,
+                #165B33 30px,
+                #165B33 45px,
+                #FFFFFF 45px,
+                #FFFFFF 60px
+            );
+            padding: 8px;
+        }
+
+        /* Parchment Paper Texture */
+        .letter-paper {
+            background-color: #FFFDF7;
+            background-image: radial-gradient(#E8DFCA 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B132B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D42426;
+            border-radius: 4px;
+        }
+
+        /* Sound Wave Animation Bars */
+        .wave-bar {
+            transition: height 0.1s ease;
+        }
+
+        /* Certificate Gold Border */
+        .gold-certificate {
+            background: linear-gradient(135deg, #FFFDF5 0%, #FFF6D6 100%);
+            border: 6px double #D99B26;
+            box-shadow: 0 10px 30px rgba(248, 178, 41, 0.3);
+        }
+    </style>
+</head>
+<body class="text-gray-800 relative selection:bg-santaRed selection:text-white">
+
+    <!-- Falling Snow Canvas -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Top Christmas Lights String -->
+    <div class="fixed top-0 left-0 w-full z-30 pointer-events-none overflow-hidden">
+        <div class="flex justify-around items-start pt-2 px-2 border-t-4 border-green-900" id="christmasLights">
+            <!-- Bulbs generated by JS -->
+        </div>
+    </div>
+
+    <!-- Custom Toast / Message Box (Replaces alert) -->
+    <div id="toastBox" class="fixed top-14 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4">
+        <div class="bg-white border-4 border-warmGold text-gray-800 px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 font-title text-lg">
+            <span id="toastIcon" class="text-2xl">🎄</span>
+            <span id="toastMessage">메시지 내용</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="relative z-10 max-w-2xl mx-auto px-4 pt-14 pb-20">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="inline-block bg-santaRed/90 text-white px-4 py-1 rounded-full text-sm font-title tracking-wider mb-2 shadow-lg border border-warmGold/50">
+                ✨ 북극 산타마을 직통 우체국 ✨
+            </div>
+            <h1 class="text-4xl sm:text-5xl text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)] tracking-wide flex items-center justify-center gap-3">
+                <span class="animate-float inline-block">🎅</span>
+                <span>산타할아버지께<br class="sm:hidden"> 음성편지 보내기</span>
+                <span class="animate-float inline-block" style="animation-delay: 0.5s;">🎄</span>
+            </h1>
+            <p class="text-yellow-200 mt-3 text-base sm:text-lg font-medium drop-shadow">
+                착한 일을 한 친구들, 산타할아버지께 목소리로 소원을 들려주세요!
+            </p>
+            <!-- Direct Santa Call Trigger Button -->
+            <div class="mt-5 flex justify-center">
+                <button type="button" id="triggerSantaCallBtn"
+                    class="bg-pineGreen hover:bg-pineDark active:scale-95 text-white font-title text-lg sm:text-xl px-6 py-3 rounded-full shadow-[0_6px_20px_rgba(22,91,51,0.7)] border-2 border-warmGold transition transform hover:-translate-y-0.5 flex items-center gap-3 cursor-pointer">
+                    <span class="inline-block animate-ring-shake text-2xl">📞</span>
+                    <span>산타할아버지 전화받기</span>
+                    <span class="bg-santaRed text-white text-xs px-2.5 py-0.5 rounded-full animate-pulse">LIVE</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- STEP 1: Letter & Voice Recording Card -->
+        <section id="stepWrite" class="candy-border rounded-3xl shadow-2xl transition-all duration-500">
+            <div class="letter-paper rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                
+                <!-- Decorative Corner Stamps -->
+                <div class="absolute top-4 right-4 opacity-80 pointer-events-none hidden sm:block transform rotate-12">
+                    <div class="border-2 border-dashed border-santaRed rounded-lg p-2 text-center text-santaRed font-title text-xs">
+                        <div>NORTH POLE</div>
+                        <div class="text-lg">🦌💨</div>
+                        <div>EXPRESS MAIL</div>
+                    </div>
+                </div>
+
+                <!-- Child Info Inputs -->
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <label for="childName" class="block font-title text-xl text-pineGreen mb-1.5 flex items-center gap-2">
+                            <span>🧒</span> 내 이름은 무엇인가요? <span class="text-xs font-gowun text-gray-500">(선택사항)</span>
+                        </label>
+                        <input type="text" id="childName" placeholder="예: 김지우, 사랑스러운 민준이" 
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-amber-300 bg-white focus:border-santaRed focus:outline-none text-lg shadow-inner transition">
+                    </div>
+
+                    <div>
+                        <label for="childWish" class="block font-title text-xl text-pineGreen mb-1.5 flex items-center gap-2">
+                            <span>🎁</span> 어떤 선물이나 소원을 바라고 있나요? <span class="text-xs font-gowun text-gray-500">(선택사항)</span>
+                        </label>
+                        <input type="text" id="childWish" placeholder="예: 레고 우주선, 강아지 인형, 가족 모두 건강하기!" 
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-amber-300 bg-white focus:border-santaRed focus:outline-none text-lg shadow-inner transition">
+                    </div>
+                </div>
+
+                <hr class="border-t-2 border-dashed border-amber-300 my-6">
+
+                <!-- Voice Recording Studio -->
+                <div class="bg-amber-50/90 border-2 border-amber-200 rounded-3xl p-5 sm:p-6 text-center shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="font-title text-2xl text-santaRed flex items-center gap-2">
+                            <i class="fa-solid fa-microphone-lines"></i> 산타에게 목소리 들려주기
+                        </h2>
+                        <!-- Simulation Mode Toggle for No-Mic environments -->
+                        <button type="button" id="toggleSimModeBtn" 
+                            class="text-xs bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold px-3 py-1.5 rounded-full transition flex items-center gap-1">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> <span id="simModeText">마이크 없이 연습모드</span>
+                        </button>
+                    </div>
+
+                    <!-- Simulation Text Input (Hidden by default unless toggled or mic fails) -->
+                    <div id="simInputArea" class="hidden mb-4 text-left bg-white p-4 rounded-2xl border-2 border-dashed border-pineGreen">
+                        <p class="text-sm text-pineGreen font-bold mb-2">
+                            ✨ 마이크가 없어도 괜찮아요! 산타할아버지께 하고 싶은 말을 적고 아래 [녹음 시작] 버튼을 누르면 마법 목소리로 녹음돼요!
+                        </p>
+                        <textarea id="simMessageInput" rows="2" placeholder="산타할아버지 안녕하세요! 올해 부모님 말씀 잘 듣고 착하게 지냈어요. 크리스마스에 꼭 오세요!" 
+                            class="w-full p-3 rounded-xl border border-gray-300 focus:border-pineGreen focus:outline-none text-base"></textarea>
+                    </div>
+
+                    <!-- Audio Visualizer & Timer -->
+                    <div class="bg-nightSky rounded-2xl p-4 mb-5 flex flex-col items-center justify-center min-h-[120px] relative overflow-hidden shadow-inner">
+                        <div id="recordStatusBadge" class="text-xs font-title px-3 py-1 rounded-full bg-gray-700 text-gray-200 mb-2">
+                            빨간 버튼을 눌러 녹음을 시작하세요!
+                        </div>
+                        
+                        <!-- Waveform Bars -->
+                        <div id="visualizerBars" class="flex items-center justify-center gap-1.5 h-12 my-1">
+                            <!-- 16 bars created by JS -->
+                        </div>
+
+                        <div id="recordTimer" class="font-title text-2xl text-warmGold tracking-widest mt-1">
+                            00:00
+                        </div>
+                    </div>
+
+                    <!-- Big Kid-Friendly Record & Playback Buttons -->
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <!-- Record / Stop Button -->
+                        <button type="button" id="recordBtn" 
+                            class="w-full sm:w-auto flex-1 min-w-[180px] bg-santaRed hover:bg-santaDarkRed active:scale-95 text-white font-title text-xl py-4 px-6 rounded-2xl shadow-lg border-b-4 border-red-900 transition flex items-center justify-center gap-3 cursor-pointer">
+                            <span id="recordBtnIcon" class="w-4 h-4 rounded-full bg-white inline-block"></span>
+                            <span id="recordBtnText">녹음 시작하기</span>
+                        </button>
+
+                        <!-- Playback Recorded Audio Button -->
+                        <button type="button" id="playRecordBtn" disabled
+                            class="w-full sm:w-auto flex-1 min-w-[180px] bg-pineGreen hover:bg-pineDark disabled:bg-gray-300 disabled:border-gray-400 disabled:text-gray-500 active:scale-95 text-white font-title text-xl py-4 px-6 rounded-2xl shadow-lg border-b-4 border-green-950 transition flex items-center justify-center gap-3 cursor-pointer disabled:cursor-not-allowed">
+                            <i id="playRecordIcon" class="fa-solid fa-play"></i>
+                            <span id="playRecordText">내 목소리 듣기</span>
+                        </button>
+                    </div>
+
+                    <!-- Hidden HTML5 Audio Player for real recording -->
+                    <audio id="recordedAudioPlayer" class="hidden"></audio>
+                </div>
+
+                <!-- Send to North Pole Button -->
+                <div class="mt-8">
+                    <button type="button" id="sendToSantaBtn" 
+                        class="w-full bg-gradient-to-r from-warmGold via-amber-400 to-warmGold hover:from-amber-400 hover:to-yellow-300 active:scale-98 text-red-950 font-title text-2xl sm:text-3xl py-5 px-6 rounded-3xl shadow-[0_8px_20px_rgba(248,178,41,0.5)] border-b-4 border-amber-600 transition transform hover:-translate-y-1 flex items-center justify-center gap-3 cursor-pointer">
+                        <span>🛷</span>
+                        <span>북극 산타마을로 전송하기!</span>
+                        <span>✨</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: Flying Sleigh Transition Overlay -->
+        <section id="stepFlying" class="hidden fixed inset-0 z-40 bg-nightSky/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+            <div id="flyingSleigh" class="text-7xl sm:text-8xl mb-6 select-none drop-shadow-[0_0_25px_rgba(255,255,255,0.8)]">
+                🦌🦌🛷🎅✨
+            </div>
+            <h2 class="font-title text-3xl sm:text-4xl text-warmGold mb-3 animate-pulse">
+                루돌프 썰매가 북극으로 날아가고 있어요!
+            </h2>
+            <p class="text-white text-lg sm:text-xl max-w-md">
+                우리 친구의 따뜻한 목소리 편지를 산타할아버지께 안전하게 배달하고 있답니다...
+            </p>
+            <div class="mt-8 flex gap-2">
+                <span class="w-3 h-3 bg-santaRed rounded-full animate-bounce"></span>
+                <span class="w-3 h-3 bg-warmGold rounded-full animate-bounce" style="animation-delay: 0.2s;"></span>
+                <span class="w-3 h-3 bg-pineGreen rounded-full animate-bounce" style="animation-delay: 0.4s;"></span>
+            </div>
+        </section>
+
+        <!-- STEP 3: Santa's Reply & Good Child Certificate -->
+        <section id="stepReply" class="hidden space-y-8 transition-all duration-700">
+            
+            <!-- Santa's Letter Card -->
+            <div class="candy-border rounded-3xl shadow-2xl">
+                <div class="letter-paper rounded-2xl p-6 sm:p-8 relative">
+                    <!-- Santa Avatar Header -->
+                    <div class="flex flex-col sm:flex-row items-center gap-4 border-b-2 border-dashed border-amber-300 pb-5 mb-6">
+                        <div class="w-20 h-20 rounded-full bg-santaRed flex items-center justify-center text-5xl shadow-lg border-4 border-warmGold animate-float">
+                            🎅
+                        </div>
+                        <div class="text-center sm:text-left flex-1">
+                            <div class="inline-block bg-pineGreen text-white text-xs font-title px-3 py-1 rounded-full mb-1">
+                                북극 산타마을에서 도착한 답장
+                            </div>
+                            <h2 class="font-title text-2xl sm:text-3xl text-santaRed">
+                                호호호! 산타할아버지의 답장
+                            </h2>
+                        </div>
+                        <!-- TTS Santa Voice Button -->
+                        <button type="button" id="santaSpeakBtn" 
+                            class="bg-santaRed hover:bg-santaDarkRed active:scale-95 text-white font-title text-lg px-5 py-3 rounded-2xl shadow-md border-b-4 border-red-900 flex items-center gap-2 transition cursor-pointer">
+                            <i id="santaSpeakIcon" class="fa-solid fa-volume-high"></i>
+                            <span id="santaSpeakText">산타 목소리로 듣기</span>
+                        </button>
+                    </div>
+
+                    <!-- Reply Text Content -->
+                    <div id="santaReplyContent" class="text-lg sm:text-xl leading-relaxed text-gray-800 space-y-4 font-gowun font-semibold bg-white/80 p-5 rounded-2xl border border-amber-200 shadow-inner">
+                        <!-- Dynamically populated by JS -->
+                    </div>
+
+                    <!-- Replay Child's Own Voice Option -->
+                    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 bg-amber-100/70 px-4 py-3 rounded-xl text-sm">
+                        <span class="text-amber-900 font-bold flex items-center gap-2">
+                            <span>💌</span> 내가 보낸 음성 편지 다시 들어볼까요?
+                        </span>
+                        <button type="button" id="replayChildInReplyBtn" 
+                            class="bg-white hover:bg-amber-50 text-pineGreen font-title px-4 py-1.5 rounded-lg border border-pineGreen shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-play mr-1"></i> 내 목소리 재생
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Good Child Official Certificate -->
+            <div class="gold-certificate rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+                <!-- Sparkle Decorations -->
+                <div class="absolute top-3 left-4 text-2xl animate-twinkle">✨</div>
+                <div class="absolute top-3 right-4 text-2xl animate-twinkle" style="animation-delay: 0.7s;">⭐</div>
+                <div class="absolute bottom-3 left-6 text-2xl animate-twinkle" style="animation-delay: 0.3s;">🎄</div>
+                <div class="absolute bottom-3 right-6 text-2xl animate-twinkle" style="animation-delay: 1s;">🎁</div>
+
+                <div class="inline-block border-2 border-amber-500 text-amber-800 font-title text-sm px-4 py-1 rounded-full mb-3 bg-amber-100/60">
+                    NORTH POLE OFFICIAL AWARD
+                </div>
+                
+                <h3 class="font-title text-3xl sm:text-4xl text-santaDarkRed mb-4 tracking-wide">
+                    🏅 착한 어린이 인증서 🏅
+                </h3>
+
+                <div class="my-4">
+                    <span class="text-gray-600 text-base">이름 : </span>
+                    <span id="certChildName" class="font-title text-2xl sm:text-3xl text-pineGreen border-b-2 border-amber-500 px-4 pb-1">
+                        사랑스러운 어린이
+                    </span>
+                </div>
+
+                <p class="text-gray-700 text-base sm:text-lg leading-relaxed max-w-md mx-auto my-5">
+                    위 어린이는 올 한 해 동안 씩씩하고 따뜻한 마음으로<br>
+                    착한 일을 많이 하였기에, 북극 산타마을의<br>
+                    <strong class="text-santaRed">'착한 어린이 명단'</strong>에 등록되었음을 인증합니다!
+                </p>
+
+                <!-- Official Santa Wax Seal -->
+                <div class="flex items-center justify-center gap-6 mt-6 pt-4 border-t border-amber-300/70">
+                    <div class="text-left">
+                        <div class="text-xs text-gray-500" id="certDate">2026년 12월 크리스마스</div>
+                        <div class="font-title text-xl text-gray-800">북극 산타마을 산타클로스 🎅</div>
+                    </div>
+                    <div class="w-16 h-16 rounded-full bg-santaRed text-warmGold border-4 border-double border-warmGold flex flex-col items-center justify-center shadow-lg transform -rotate-12 select-none">
+                        <span class="text-xs font-title leading-none">SANTA</span>
+                        <span class="text-lg leading-none my-0.5">★</span>
+                        <span class="text-[10px] font-title leading-none">APPROVED</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Write Another Letter Button -->
+            <div class="text-center pt-2 flex flex-wrap justify-center gap-4">
+                <button type="button" id="callSantaFromReplyBtn"
+                    class="bg-santaRed hover:bg-santaDarkRed text-white font-title text-xl px-7 py-4 rounded-full shadow-xl border-2 border-warmGold transition transform hover:scale-105 cursor-pointer inline-flex items-center gap-2">
+                    <i class="fa-solid fa-phone-volume animate-ring-shake"></i>
+                    <span>산타할아버지 전화 연결하기</span>
+                </button>
+                <button type="button" id="resetBtn" 
+                    class="bg-white/95 hover:bg-white text-pineGreen font-title text-xl px-8 py-4 rounded-full shadow-xl border-2 border-pineGreen transition transform hover:scale-105 cursor-pointer inline-flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>새 음성편지 다시 쓰기</span>
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- SANTA INCOMING & ACTIVE CALL OVERLAY (Smartphone Style) -->
+    <div id="santaCallOverlay" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-nightSky via-slate-900 to-pineDark/95 backdrop-blur-lg flex flex-col items-center justify-between py-10 px-6 text-white select-none">
+        
+        <!-- Top Call Status Bar -->
+        <div class="text-center mt-2">
+            <div id="callTopBadge" class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-4 py-1.5 rounded-full text-sm text-yellow-200 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-ping"></span>
+                <span id="callStatusLabel">북극 산타마을 직통 위성전화</span>
+            </div>
+            <h2 class="font-title text-3xl sm:text-4xl tracking-wide text-white drop-shadow">
+                산타할아버지 🎅
+            </h2>
+            <p class="text-amber-300 text-base mt-1 font-medium">북극 산타마을 (North Pole)</p>
+            <div id="callTimerDisplay" class="hidden font-title text-2xl text-green-400 tracking-widest mt-2">
+                00:00
+            </div>
+        </div>
+
+        <!-- Center Santa Avatar & Active Call Speech Visualization -->
+        <div class="flex flex-col items-center justify-center my-auto w-full max-w-md">
+            <div class="relative flex items-center justify-center">
+                <!-- Pulsing Rings -->
+                <div id="callRingOuter" class="absolute w-44 h-44 sm:w-52 sm:h-52 rounded-full border-4 border-warmGold/30 animate-ping"></div>
+                <div id="callRingInner" class="absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-santaRed/25 animate-pulse"></div>
+                
+                <!-- Santa Portrait -->
+                <div id="callSantaAvatar" class="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-b from-santaRed to-santaDarkRed border-4 border-warmGold shadow-[0_0_35px_rgba(248,178,41,0.6)] flex items-center justify-center text-7xl sm:text-8xl">
+                    🎅
+                </div>
+            </div>
+
+            <!-- Incoming Call Hint -->
+            <p id="incomingHintText" class="mt-8 text-lg sm:text-xl text-yellow-100 animate-pulse font-title text-center">
+                산타할아버지에게서 전화가 걸려왔어요!<br>초록색 버튼을 눌러 받아보세요!
+            </p>
+
+            <!-- Active Call Voice Wave & Live Subtitles (Hidden while ringing) -->
+            <div id="activeCallSpeechBox" class="hidden w-full mt-6 flex flex-col items-center">
+                <!-- Santa Voice Visualizer Bars -->
+                <div id="santaCallWaveBars" class="flex items-center justify-center gap-1.5 h-10 mb-4">
+                    <!-- Generated by JS -->
+                </div>
+
+                <!-- Live Subtitle Box -->
+                <div class="w-full bg-black/45 border border-warmGold/40 rounded-2xl p-4 sm:p-5 text-center shadow-inner min-h-[115px] flex items-center justify-center">
+                    <p id="santaCallSubtitle" class="text-base sm:text-lg leading-relaxed text-creamPaper font-gowun font-semibold">
+                        "호호호! 여보세요? 산타할아버지란다!"
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Call Controls -->
+        <div class="w-full max-w-sm mb-4">
+            <!-- Incoming State Buttons: Accept & Decline -->
+            <div id="incomingCallControls" class="flex items-center justify-around">
+                <!-- Decline Button -->
+                <div class="flex flex-col items-center gap-2">
+                    <button type="button" id="declineCallBtn"
+                        class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-red-600 hover:bg-red-700 active:scale-90 text-white text-2xl sm:text-3xl shadow-lg flex items-center justify-center transition cursor-pointer">
+                        <i class="fa-solid fa-phone-slash"></i>
+                    </button>
+                    <span class="text-sm text-gray-300 font-title">거절</span>
+                </div>
+
+                <!-- Accept Button -->
+                <div class="flex flex-col items-center gap-2">
+                    <button type="button" id="acceptCallBtn"
+                        class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-green-500 hover:bg-green-600 active:scale-90 text-white text-2xl sm:text-3xl shadow-[0_0_25px_rgba(34,197,94,0.8)] flex items-center justify-center transition animate-bounce cursor-pointer">
+                        <i class="fa-solid fa-phone animate-ring-shake"></i>
+                    </button>
+                    <span class="text-sm text-green-300 font-title">통화 받기</span>
+                </div>
+            </div>
+
+            <!-- Active Call State Buttons: Speaker Toggle, Replay, End Call -->
+            <div id="activeCallControls" class="hidden flex items-center justify-around">
+                <!-- Speakerphone Toggle -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <button type="button" id="speakerToggleBtn"
+                        class="w-14 h-14 rounded-full bg-warmGold text-gray-900 text-xl shadow-md flex items-center justify-center transition cursor-pointer">
+                        <i id="speakerToggleIcon" class="fa-solid fa-volume-high"></i>
+                    </button>
+                    <span id="speakerToggleLabel" class="text-xs text-yellow-200 font-title">스피커폰 켜짐</span>
+                </div>
+
+                <!-- End Call Button -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <button type="button" id="endCallBtn"
+                        class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-red-600 hover:bg-red-700 active:scale-90 text-white text-2xl sm:text-3xl shadow-lg flex items-center justify-center transition cursor-pointer">
+                        <i class="fa-solid fa-phone-slash"></i>
+                    </button>
+                    <span class="text-xs text-red-300 font-title">통화 종료</span>
+                </div>
+
+                <!-- Replay Santa Greeting -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <button type="button" id="replayCallSpeechBtn"
+                        class="w-14 h-14 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl border border-white/30 shadow-md flex items-center justify-center transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                    <span class="text-xs text-gray-200 font-title">다시 듣기</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. VISUAL AMBIENCE: SNOWFALL & CHRISTMAS LIGHTS
+         * ============================================================================
+         */
+        function initChristmasLights() {
+            const container = document.getElementById('christmasLights');
+            const colors = ['#FF3B30', '#FFCC00', '#34C759', '#5AC8FA', '#FF2D55'];
+            const count = Math.floor(window.innerWidth / 36);
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                const color = colors[i % colors.length];
+                bulb.className = 'light-bulb';
+                bulb.style.backgroundColor = color;
+                bulb.style.boxShadow = `0 4px 15px ${color}`;
+                bulb.style.animationDelay = `${(i % 5) * 0.3}s`;
+                container.appendChild(bulb);
+            }
+        }
+
+        function initSnowfall() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                initChristmasLights();
+            });
+
+            const snowflakes = [];
+            const flakeCount = 85;
+
+            for (let i = 0; i < flakeCount; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 3.5 + 1.5,
+                    speedY: Math.random() * 1.2 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    opacity: Math.random() * 0.7 + 0.3
+                });
+            }
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                snowflakes.forEach(flake => {
+                    ctx.beginPath();
+                    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                    ctx.fill();
+
+                    flake.y += flake.speedY;
+                    flake.x += flake.speedX;
+
+                    if (flake.y > height) {
+                        flake.y = -5;
+                        flake.x = Math.random() * width;
+                    }
+                    if (flake.x > width) flake.x = 0;
+                    if (flake.x < 0) flake.x = width;
+                });
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+
+        /**
+         * ============================================================================
+         * 2. MAGICAL SOUND EFFECTS (Tone.js)
+         * ============================================================================
+         */
+        let synth = null;
+        async function playMagicChime(type = 'bell') {
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.02, decay: 0.3, sustain: 0.1, release: 1.2 }
+                    }).toDestination();
+                }
+                const now = Tone.now();
+                if (type === 'bell') {
+                    // Jingle bells snippet: E5 E5 E5
+                    synth.triggerAttackRelease('E5', '8n', now);
+                    synth.triggerAttackRelease('E5', '8n', now + 0.2);
+                    synth.triggerAttackRelease('E5', '4n', now + 0.4);
+                } else if (type === 'magic') {
+                    // Sparkling arpeggio
+                    const notes = ['C5', 'E5', 'G5', 'B5', 'C6'];
+                    notes.forEach((n, idx) => {
+                        synth.triggerAttackRelease(n, '16n', now + idx * 0.08);
+                    });
+                } else if (type === 'send') {
+                    // Sleigh takeoff chime
+                    const notes = ['G4', 'C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'C6'];
+                    notes.forEach((n, idx) => {
+                        synth.triggerAttackRelease(n, '8n', now + idx * 0.12);
+                    });
+                }
+            } catch (e) {
+                // Ignore audio context errors if user hasn't interacted yet
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 3. CUSTOM TOAST NOTIFICATION
+         * ============================================================================
+         */
+        let toastTimeout;
+        function showToast(message, icon = '🎄') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            
+            box.classList.remove('opacity-0', '-translate-y-4');
+            box.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.remove('opacity-100', 'translate-y-0');
+                box.classList.add('opacity-0', '-translate-y-4');
+            }, 3200);
+        }
+
+        /**
+         * ============================================================================
+         * 4. VOICE RECORDING (MediaRecorder + Web Audio Visualizer + Simulation Mode)
+         * ============================================================================
+         */
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recordedBlobUrl = null;
+        let isRecording = false;
+        let isSimulationMode = false;
+        let recordInterval = null;
+        let secondsElapsed = 0;
+
+        // Web Audio API Analyzer for live waveform
+        let audioCtx = null;
+        let analyser = null;
+        let microphoneStream = null;
+        let visualizerAnimId = null;
+
+        const visualizerContainer = document.getElementById('visualizerBars');
+        const BAR_COUNT = 18;
+        const bars = [];
+
+        function initVisualizerBars() {
+            visualizerContainer.innerHTML = '';
+            for (let i = 0; i < BAR_COUNT; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'wave-bar w-2 bg-warmGold rounded-full';
+                bar.style.height = '8px';
+                visualizerContainer.appendChild(bar);
+                bars.push(bar);
+            }
+        }
+
+        function updateVisualizer() {
+            if (!isRecording) {
+                bars.forEach(b => b.style.height = '8px');
+                return;
+            }
+
+            if (isSimulationMode || !analyser) {
+                // Simulated wave animation
+                bars.forEach((bar, i) => {
+                    const randomHeight = Math.floor(Math.random() * 34) + 8;
+                    bar.style.height = `${randomHeight}px`;
+                    bar.style.backgroundColor = i % 2 === 0 ? '#F8B229' : '#FF5A5F';
+                });
+                visualizerAnimId = setTimeout(() => requestAnimationFrame(updateVisualizer), 100);
+            } else {
+                // Real microphone frequency data
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                analyser.getByteFrequencyData(dataArray);
+                bars.forEach((bar, i) => {
+                    const val = dataArray[i * 2] || 0;
+                    const height = Math.max(8, (val / 255) * 44);
+                    bar.style.height = `${height}px`;
+                    bar.style.backgroundColor = val > 140 ? '#FF5A5F' : '#F8B229';
+                });
+                visualizerAnimId = requestAnimationFrame(updateVisualizer);
+            }
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // Toggle Simulation Mode
+        const toggleSimModeBtn = document.getElementById('toggleSimModeBtn');
+        const simInputArea = document.getElementById('simInputArea');
+        const simModeText = document.getElementById('simModeText');
+
+        function enableSimulationMode(autoTriggered = false) {
+            isSimulationMode = true;
+            simInputArea.classList.remove('hidden');
+            simModeText.textContent = '마이크 모드로 돌아가기';
+            if (autoTriggered) {
+                showToast('마이크를 사용할 수 없어 글자 녹음 모드로 전환했어요!', '✨');
+            } else {
+                showToast('마이크 없이 글자로 녹음하는 연습모드예요!', '🪄');
+            }
+        }
+
+        toggleSimModeBtn.addEventListener('click', () => {
+            if (isRecording) {
+                showToast('먼저 녹음을 멈춰주세요!', '⏹️');
+                return;
+            }
+            isSimulationMode = !isSimulationMode;
+            if (isSimulationMode) {
+                simInputArea.classList.remove('hidden');
+                simModeText.textContent = '실제 마이크 사용하기';
+                showToast('마이크 없이도 편지를 녹음할 수 있어요!', '🪄');
+            } else {
+                simInputArea.classList.add('hidden');
+                simModeText.textContent = '마이크 없이 연습모드';
+                showToast('마이크 녹음 모드로 바뀌었어요!', '🎤');
+            }
+        });
+
+        // Start / Stop Recording Logic
+        const recordBtn = document.getElementById('recordBtn');
+        const recordBtnText = document.getElementById('recordBtnText');
+        const recordBtnIcon = document.getElementById('recordBtnIcon');
+        const recordStatusBadge = document.getElementById('recordStatusBadge');
+        const recordTimer = document.getElementById('recordTimer');
+        const playRecordBtn = document.getElementById('playRecordBtn');
+        const recordedAudioPlayer = document.getElementById('recordedAudioPlayer');
+
+        recordBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                await startRecording();
+            } else {
+                stopRecording();
+            }
+        });
+
+        async function startRecording() {
+            playMagicChime('bell');
+            secondsElapsed = 0;
+            recordTimer.textContent = '00:00';
+            playRecordBtn.disabled = true;
+
+            if (isSimulationMode) {
+                // Start Simulated Recording
+                isRecording = true;
+                setRecordingUI(true);
+                updateVisualizer();
+                recordInterval = setInterval(() => {
+                    secondsElapsed++;
+                    recordTimer.textContent = formatTime(secondsElapsed);
+                    if (secondsElapsed >= 60) stopRecording();
+                }, 1000);
+                return;
+            }
+
+            // Try Real Microphone Recording
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('MediaDevices not supported');
+                }
+                microphoneStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // Setup Web Audio API for visual bars
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioCtx.createMediaStreamSource(microphoneStream);
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 64;
+                source.connect(analyser);
+
+                // Setup MediaRecorder
+                audioChunks = [];
+                mediaRecorder = new MediaRecorder(microphoneStream);
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) audioChunks.push(event.data);
+                };
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
+                    recordedBlobUrl = URL.createObjectURL(audioBlob);
+                    recordedAudioPlayer.src = recordedBlobUrl;
+                    playRecordBtn.disabled = false;
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                setRecordingUI(true);
+                updateVisualizer();
+
+                recordInterval = setInterval(() => {
+                    secondsElapsed++;
+                    recordTimer.textContent = formatTime(secondsElapsed);
+                    if (secondsElapsed >= 60) stopRecording(); // Max 60s
+                }, 1000);
+
+            } catch (err) {
+                console.warn('Microphone access denied or unavailable, switching to simulation mode:', err);
+                enableSimulationMode(true);
+                // Automatically start simulation recording so user flow isn't interrupted
+                isRecording = true;
+                setRecordingUI(true);
+                updateVisualizer();
+                recordInterval = setInterval(() => {
+                    secondsElapsed++;
+                    recordTimer.textContent = formatTime(secondsElapsed);
+                }, 1000);
+            }
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            clearInterval(recordInterval);
+            clearTimeout(visualizerAnimId);
+            setRecordingUI(false);
+            playMagicChime('magic');
+
+            if (isSimulationMode) {
+                playRecordBtn.disabled = false;
+                showToast('마법 음성 편지가 녹음되었어요! 들어볼까요?', '🌟');
+                return;
+            }
+
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            if (microphoneStream) {
+                microphoneStream.getTracks().forEach(track => track.stop());
+            }
+            if (audioCtx && audioCtx.state !== 'closed') {
+                audioCtx.close();
+            }
+            showToast('목소리 녹음 완료! 내 목소리를 들어보세요!', '🎉');
+        }
+
+        function setRecordingUI(active) {
+            if (active) {
+                recordBtn.classList.add('animate-pulse-glow', 'bg-red-700');
+                recordBtnText.textContent = '녹음 멈추기';
+                recordBtnIcon.className = 'w-4 h-4 bg-white rounded-sm inline-block';
+                recordStatusBadge.textContent = '🔴 산타할아버지가 듣고 계세요... 말씀해보세요!';
+                recordStatusBadge.className = 'text-xs font-title px-3 py-1 rounded-full bg-santaRed text-white mb-2 animate-pulse';
+            } else {
+                recordBtn.classList.remove('animate-pulse-glow', 'bg-red-700');
+                recordBtnText.textContent = '다시 녹음하기';
+                recordBtnIcon.className = 'w-4 h-4 rounded-full bg-white inline-block';
+                recordStatusBadge.textContent = '✅ 녹음 완료! 멋진 목소리가 담겼어요!';
+                recordStatusBadge.className = 'text-xs font-title px-3 py-1 rounded-full bg-pineGreen text-white mb-2';
+                bars.forEach(b => b.style.height = '8px');
+            }
+        }
+
+        // Playback Child's Recorded Voice (Real Audio or Simulated TTS)
+        function playChildVoice() {
+            if (isSimulationMode || !recordedBlobUrl) {
+                const simText = document.getElementById('simMessageInput').value.trim() || 
+                    `산타할아버지 안녕하세요! ${document.getElementById('childName').value.trim() || '저'}는 올해 착하게 지냈어요. 크리스마스에 꼭 만나요!`;
+                speakText(simText, 1.25, 1.05, () => {
+                    showToast('연습 목소리 재생이 끝났어요!', '🎵');
+                });
+                showToast('연습 모드로 녹음된 내용을 들려드려요!', '🔊');
+            } else {
+                if (!recordedAudioPlayer.paused) {
+                    recordedAudioPlayer.pause();
+                    recordedAudioPlayer.currentTime = 0;
+                    document.getElementById('playRecordIcon').className = 'fa-solid fa-play';
+                    document.getElementById('playRecordText').textContent = '내 목소리 듣기';
+                } else {
+                    recordedAudioPlayer.play();
+                    document.getElementById('playRecordIcon').className = 'fa-solid fa-stop';
+                    document.getElementById('playRecordText').textContent = '재생 멈추기';
+                    recordedAudioPlayer.onended = () => {
+                        document.getElementById('playRecordIcon').className = 'fa-solid fa-play';
+                        document.getElementById('playRecordText').textContent = '내 목소리 듣기';
+                    };
+                }
+            }
+        }
+
+        playRecordBtn.addEventListener('click', playChildVoice);
+        document.getElementById('replayChildInReplyBtn').addEventListener('click', playChildVoice);
+
+        /**
+         * ============================================================================
+         * 5. WEB SPEECH API (TTS) FOR SANTA'S WARM VOICE
+         * ============================================================================
+         */
+        let isSantaSpeaking = false;
+
+        function speakText(text, pitch = 0.78, rate = 0.92, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('이 기기에서는 음성 읽어주기가 지원되지 않아요.', '😢');
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ko-KR';
+            utterance.pitch = pitch; // Lower pitch for warm grandfather Santa tone
+            utterance.rate = rate;   // Slightly slower, gentle storytelling pace
+
+            // Try to find a Korean male/natural voice if available
+            const voices = window.speechSynthesis.getVoices();
+            const koVoices = voices.filter(v => v.lang.includes('ko'));
+            if (koVoices.length > 0) {
+                // Prefer voices that sound deeper if multiple exist
+                const preferred = koVoices.find(v => v.name.includes('Male') || v.name.includes('InJoon') || v.name.includes('Google')) || koVoices[0];
+                utterance.voice = preferred;
+            }
+
+            utterance.onend = () => {
+                if (onEndCallback) onEndCallback();
+            };
+            utterance.onerror = () => {
+                if (onEndCallback) onEndCallback();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Preload voices
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        /**
+         * ============================================================================
+         * 6. SEND TO NORTH POLE & GENERATE SANTA'S PERSONALIZED REPLY
+         * ============================================================================
+         */
+        const sendToSantaBtn = document.getElementById('sendToSantaBtn');
+        const stepWrite = document.getElementById('stepWrite');
+        const stepFlying = document.getElementById('stepFlying');
+        const stepReply = document.getElementById('stepReply');
+        let generatedSantaSpeechText = '';
+
+        sendToSantaBtn.addEventListener('click', () => {
+            if (isRecording) {
+                showToast('먼저 녹음 멈추기 버튼을 눌러주세요!', '⏹️');
+                return;
+            }
+
+            const hasVoice = Boolean(recordedBlobUrl) || (isSimulationMode && secondsElapsed > 0);
+            const childNameInput = document.getElementById('childName').value.trim();
+            const childWishInput = document.getElementById('childWish').value.trim();
+
+            if (!hasVoice && !childNameInput && !childWishInput) {
+                showToast('이름을 적거나 목소리를 먼저 녹음해주세요!', '🎤');
+                return;
+            }
+
+            // Trigger Sleigh Flight Animation
+            playMagicChime('send');
+            stepFlying.classList.remove('hidden');
+            const sleigh = document.getElementById('flyingSleigh');
+            sleigh.classList.remove('animate-sleigh-fly');
+            void sleigh.offsetWidth; // trigger reflow
+            sleigh.classList.add('animate-sleigh-fly');
+
+            // Prepare Santa's Reply while flying
+            prepareSantaReply(childNameInput, childWishInput, hasVoice);
+
+            setTimeout(() => {
+                stepFlying.classList.add('hidden');
+                stepWrite.classList.add('hidden');
+                stepReply.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                playMagicChime('magic');
+
+                // Automatically trigger an incoming call from Santa 1.5s after arriving at reply screen
+                setTimeout(() => {
+                    startIncomingSantaCall();
+                }, 1500);
+            }, 3400);
+        });
+
+        function prepareSantaReply(name, wish, hasVoice) {
+            const displayName = name ? `${name}` : '사랑스러운 우리 친구';
+            const callName = name ? `${name} 어린이` : '우리 착한 친구';
+
+            const voicePraise = hasVoice 
+                ? `북극까지 날아온 ${callName}의 맑고 씩씩한 목소리 편지를 산타할아버지가 아주 잘 들었단다! 목소리만 들어도 얼마나 착하고 예쁜 마음을 가졌는지 바로 알 수 있었어.`
+                : `북극 우체국으로 도착한 ${callName}의 소중한 편지를 산타할아버지가 반갑게 읽어보았단다!`;
+
+            const wishPraise = wish
+                ? `그리고 '${wish}' 선물을 바라고 있구나! 루돌프와 요정 친구들에게도 비밀로 꼭 전해줄게. 산타할아버지가 열심히 준비해 보마!`
+                : `어떤 선물을 받게 될지 크리스마스 아침을 기대해도 좋단다!`;
+
+            const htmlReply = `
+                <p class="text-santaRed font-title text-2xl">호호호! 안녕, ${callName}!</p>
+                <p>여기는 하얀 눈이 펑펑 내리는 북극 산타마을이란다. ${voicePraise}</p>
+                <p>올해 부모님과 선생님 말씀도 잘 듣고, 친구들과도 사이좋게 지내려고 노력한 모습을 산타할아버지가 망원경으로 다 지켜보고 있었단다. 정말 기특하고 대견하구나!</p>
+                <p>${wishPraise}</p>
+                <p>크리스마스 이브 밤에는 일찍 잠자리에 들어야 산타할아버지가 썰매를 타고 몰래 다녀갈 수 있단다. 감기 조심하고, 항상 웃음 가득한 메리 크리스마스 보내렴! 호호호!</p>
+            `;
+
+            document.getElementById('santaReplyContent').innerHTML = htmlReply;
+            document.getElementById('certChildName').textContent = displayName;
+
+            const now = new Date();
+            document.getElementById('certDate').textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
+
+            // Plain text for TTS
+            generatedSantaSpeechText = `호호호! 안녕, ${callName}! 여기는 하얀 눈이 펑펑 내리는 북극 산타마을이란다. ${voicePraise} 올해도 씩씩하고 착하게 지내려고 노력한 모습을 산타할아버지가 다 지켜보고 있었단다. 정말 기특하구나! ${wishPraise} 크리스마스 이브 밤에는 일찍 자야 산타할아버지가 다녀갈 수 있단다. 메리 크리스마스! 호호호!`;
+        }
+
+        // Santa TTS Button Control
+        const santaSpeakBtn = document.getElementById('santaSpeakBtn');
+        const santaSpeakIcon = document.getElementById('santaSpeakIcon');
+        const santaSpeakText = document.getElementById('santaSpeakText');
+
+        function triggerSantaVoice() {
+            if (isSantaSpeaking) {
+                window.speechSynthesis.cancel();
+                isSantaSpeaking = false;
+                santaSpeakIcon.className = 'fa-solid fa-volume-high';
+                santaSpeakText.textContent = '산타 목소리로 듣기';
+                return;
+            }
+
+            isSantaSpeaking = true;
+            santaSpeakIcon.className = 'fa-solid fa-stop';
+            santaSpeakText.textContent = '읽기 멈추기';
+
+            speakText(generatedSantaSpeechText, 0.72, 0.9, () => {
+                isSantaSpeaking = false;
+                santaSpeakIcon.className = 'fa-solid fa-volume-high';
+                santaSpeakText.textContent = '산타 목소리로 다시 듣기';
+            });
+        }
+
+        santaSpeakBtn.addEventListener('click', triggerSantaVoice);
+
+        // Reset to Write Another Letter
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            window.speechSynthesis.cancel();
+            isSantaSpeaking = false;
+            santaSpeakIcon.className = 'fa-solid fa-volume-high';
+            santaSpeakText.textContent = '산타 목소리로 듣기';
+
+            stepReply.classList.add('hidden');
+            stepWrite.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        /**
+         * ============================================================================
+         * 7. SANTA FAKE INCOMING CALL & ACTIVE CALL SIMULATION
+         * ============================================================================
+         */
+        const santaCallOverlay = document.getElementById('santaCallOverlay');
+        const incomingCallControls = document.getElementById('incomingCallControls');
+        const activeCallControls = document.getElementById('activeCallControls');
+        const incomingHintText = document.getElementById('incomingHintText');
+        const activeCallSpeechBox = document.getElementById('activeCallSpeechBox');
+        const callTimerDisplay = document.getElementById('callTimerDisplay');
+        const callStatusLabel = document.getElementById('callStatusLabel');
+        const santaCallSubtitle = document.getElementById('santaCallSubtitle');
+        const santaCallWaveBarsContainer = document.getElementById('santaCallWaveBars');
+
+        let ringtoneInterval = null;
+        let vibrateInterval = null;
+        let callDurationInterval = null;
+        let callWaveAnimInterval = null;
+        let callSeconds = 0;
+        let isCallActive = false;
+        let isSpeakerOn = true;
+        const callWaveBars = [];
+
+        function initSantaCallWaveBars() {
+            santaCallWaveBarsContainer.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'wave-bar w-1.5 bg-green-400 rounded-full';
+                bar.style.height = '6px';
+                santaCallWaveBarsContainer.appendChild(bar);
+                callWaveBars.push(bar);
+            }
+        }
+
+        // Play Jingle Bells Melodic Ringtone using Tone.js / Web Audio
+        async function playJingleBellRingCycle() {
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                const bellSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.25, sustain: 0.05, release: 0.8 }
+                }).toDestination();
+                bellSynth.volume.value = -4;
+
+                const now = Tone.now();
+                // E5 E5 E5 | E5 E5 E5 | E5 G5 C5 D5 E5
+                const melody = [
+                    { note: 'E5', time: 0, dur: '8n' },
+                    { note: 'E5', time: 0.22, dur: '8n' },
+                    { note: 'E5', time: 0.44, dur: '4n' },
+                    { note: 'E5', time: 0.85, dur: '8n' },
+                    { note: 'E5', time: 1.07, dur: '8n' },
+                    { note: 'E5', time: 1.29, dur: '4n' },
+                    { note: 'E5', time: 1.7, dur: '8n' },
+                    { note: 'G5', time: 1.92, dur: '8n' },
+                    { note: 'C5', time: 2.14, dur: '8n' },
+                    { note: 'D5', time: 2.36, dur: '8n' },
+                    { note: 'E5', time: 2.58, dur: '2n' }
+                ];
+                melody.forEach(item => {
+                    bellSynth.triggerAttackRelease(item.note, item.dur, now + item.time);
+                });
+            } catch (e) {
+                // Fallback if audio autoplay is restricted before gesture
+            }
+        }
+
+        function stopRingtoneAndVibration() {
+            if (ringtoneInterval) {
+                clearInterval(ringtoneInterval);
+                ringtoneInterval = null;
+            }
+            if (vibrateInterval) {
+                clearInterval(vibrateInterval);
+                vibrateInterval = null;
+            }
+            if ('vibrate' in navigator) {
+                navigator.vibrate(0);
+            }
+        }
+
+        function startIncomingSantaCall() {
+            // Stop any ongoing TTS
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            isCallActive = false;
+            callSeconds = 0;
+            callTimerDisplay.textContent = '00:00';
+            callTimerDisplay.classList.add('hidden');
+            callStatusLabel.textContent = '전화가 걸려오고 있습니다...';
+
+            incomingCallControls.classList.remove('hidden');
+            activeCallControls.classList.add('hidden');
+            incomingHintText.classList.remove('hidden');
+            activeCallSpeechBox.classList.add('hidden');
+            document.getElementById('callSantaAvatar').classList.add('animate-ring-shake');
+
+            santaCallOverlay.classList.remove('hidden');
+
+            // Start ringtone loop
+            playJingleBellRingCycle();
+            ringtoneInterval = setInterval(() => {
+                playJingleBellRingCycle();
+            }, 3400);
+
+            // Start mobile vibration loop
+            if ('vibrate' in navigator) {
+                navigator.vibrate([400, 200, 400]);
+                vibrateInterval = setInterval(() => {
+                    navigator.vibrate([400, 200, 400]);
+                }, 2000);
+            }
+        }
+
+        function buildSantaCallGreeting() {
+            const rawName = document.getElementById('childName').value.trim();
+            const rawWish = document.getElementById('childWish').value.trim();
+            const childCallName = rawName ? `${rawName} 어린이` : '우리 착한 친구';
+
+            const wishLine = rawWish
+                ? `우리 ${childCallName}가 바라는 '${rawWish}' 선물 이야기도 산타할아버지가 수첩에 별표까지 그려서 적어두었단다!`
+                : `크리스마스에 어떤 기쁜 일이 찾아올지 기대해도 좋단다!`;
+
+            return `호호호! 여보세요? ${childCallName}, 잘 들리니? 여기는 하얀 눈이 펑펑 내리는 북극 산타마을이란다! 올 한 해 동안 씩씩하고 착하게 지내줘서 산타할아버지가 직접 고맙다고 전화했어. ${wishLine} 크리스마스 이브에는 일찍 잠자리에 들어야 루돌프 썰매를 타고 선물을 두고 갈 수 있단다. 감기 조심하고, 메리 크리스마스! 호호호!`;
+        }
+
+        function animateSantaCallWave(speaking) {
+            clearInterval(callWaveAnimInterval);
+            if (!speaking) {
+                callWaveBars.forEach(b => b.style.height = '6px');
+                return;
+            }
+            callWaveAnimInterval = setInterval(() => {
+                callWaveBars.forEach((bar, idx) => {
+                    const h = Math.floor(Math.random() * 28) + 6;
+                    bar.style.height = `${h}px`;
+                    bar.style.backgroundColor = idx % 2 === 0 ? '#4ADE80' : '#F8B229';
+                });
+            }, 110);
+        }
+
+        function speakSantaOnCall() {
+            const greetingText = buildSantaCallGreeting();
+            santaCallSubtitle.textContent = `"${greetingText}"`;
+
+            if (!('speechSynthesis' in window)) {
+                animateSantaCallWave(true);
+                setTimeout(() => animateSantaCallWave(false), 6000);
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(greetingText);
+            utterance.lang = 'ko-KR';
+            utterance.pitch = 0.72; // Deep warm grandfather voice
+            utterance.rate = 0.90;
+            utterance.volume = isSpeakerOn ? 1.0 : 0.45;
+
+            const voices = window.speechSynthesis.getVoices();
+            const koVoices = voices.filter(v => v.lang.includes('ko'));
+            if (koVoices.length > 0) {
+                const preferred = koVoices.find(v => v.name.includes('Male') || v.name.includes('InJoon') || v.name.includes('Google')) || koVoices[0];
+                utterance.voice = preferred;
+            }
+
+            utterance.onstart = () => animateSantaCallWave(true);
+            utterance.onend = () => animateSantaCallWave(false);
+            utterance.onerror = () => animateSantaCallWave(false);
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function acceptSantaCall() {
+            stopRingtoneAndVibration();
+            isCallActive = true;
+
+            incomingCallControls.classList.add('hidden');
+            activeCallControls.classList.remove('hidden');
+            incomingHintText.classList.add('hidden');
+            activeCallSpeechBox.classList.remove('hidden');
+            callTimerDisplay.classList.remove('hidden');
+            callStatusLabel.textContent = '북극 산타마을과 통화 연결됨';
+            document.getElementById('callSantaAvatar').classList.remove('animate-ring-shake');
+
+            // Start Call Duration Timer
+            callSeconds = 0;
+            callTimerDisplay.textContent = '00:00';
+            clearInterval(callDurationInterval);
+            callDurationInterval = setInterval(() => {
+                callSeconds++;
+                callTimerDisplay.textContent = formatTime(callSeconds);
+            }, 1000);
+
+            // Slight natural connection delay before Santa says "Hohoho! Hello?"
+            santaCallSubtitle.textContent = '📡 북극 위성 신호 연결 중...';
+            setTimeout(() => {
+                if (isCallActive) {
+                    speakSantaOnCall();
+                }
+            }, 500);
+        }
+
+        function endSantaCall(declined = false) {
+            stopRingtoneAndVibration();
+            isCallActive = false;
+            clearInterval(callDurationInterval);
+            animateSantaCallWave(false);
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            santaCallOverlay.classList.add('hidden');
+            showToast(declined ? '전화를 거절했어요. 언제든 다시 받을 수 있어요!' : '산타할아버지와의 통화가 종료되었어요! 🎄', '📞');
+        }
+
+        // Event Listeners for Santa Call Feature
+        document.getElementById('triggerSantaCallBtn').addEventListener('click', startIncomingSantaCall);
+        document.getElementById('callSantaFromReplyBtn').addEventListener('click', startIncomingSantaCall);
+        document.getElementById('acceptCallBtn').addEventListener('click', acceptSantaCall);
+        document.getElementById('declineCallBtn').addEventListener('click', () => endSantaCall(true));
+        document.getElementById('endCallBtn').addEventListener('click', () => endSantaCall(false));
+        document.getElementById('replayCallSpeechBtn').addEventListener('click', () => {
+            if (isCallActive) {
+                speakSantaOnCall();
+            }
+        });
+
+        // Speakerphone Toggle UI
+        document.getElementById('speakerToggleBtn').addEventListener('click', () => {
+            isSpeakerOn = !isSpeakerOn;
+            const btn = document.getElementById('speakerToggleBtn');
+            const icon = document.getElementById('speakerToggleIcon');
+            const label = document.getElementById('speakerToggleLabel');
+
+            if (isSpeakerOn) {
+                btn.className = 'w-14 h-14 rounded-full bg-warmGold text-gray-900 text-xl shadow-md flex items-center justify-center transition cursor-pointer';
+                icon.className = 'fa-solid fa-volume-high';
+                label.textContent = '스피커폰 켜짐';
+                label.className = 'text-xs text-yellow-200 font-title';
+            } else {
+                btn.className = 'w-14 h-14 rounded-full bg-white/15 text-white text-xl border border-white/30 shadow-md flex items-center justify-center transition cursor-pointer';
+                icon.className = 'fa-solid fa-volume-low';
+                label.textContent = '일반 통화 모드';
+                label.className = 'text-xs text-gray-300 font-title';
+            }
+            if (isCallActive) {
+                speakSantaOnCall();
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initChristmasLights();
+            initSnowfall();
+            initVisualizerBars();
+            initSantaCallWaveBars();
+        });
+    </script>
+</body>
+</html>
